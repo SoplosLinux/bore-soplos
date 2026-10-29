@@ -1,5 +1,29 @@
 # Changelog — bore-soplos
 
+## 1.2.0 — 2026-10-29
+
+### Added
+
+- `0001-bore-7.3.patch` — BORE 6.8.0-rc1 port to Linux 7.3. The 7.2 patch
+  does not apply (9 of 23 `fair.c` hunks fail) because 7.3 reworked the fair
+  class: the hooks moved to `update_curr()` after `update_deadline()`,
+  `__dequeue_task()`, `update_curr_eevdf()` and the new
+  `requeue_delayed_entity()` signature, and `reweight_task_by_prio()` now
+  reweights a queued task through `reweight_task_fair()` so the BORE priority
+  reaches the EEVDF weight (`se->h_load`).
+
+### Changed
+
+- README: soplos-kernel-installer now tries this repo first, then firelzrd
+  and CachyOS, the same order as zen-soplos.
+
+### Notes
+
+- Verified with `patch -p1 --dry-run` against the kernel.org `v7.3` tarball,
+  all 13 touched files, no offset, no fuzz.
+- Not yet compiled or boot-tested. The 7.3 BORE kernels published before this
+  patch were built without BORE (the installer went on without the patch).
+
 ## 1.1.0 — 2026-08-17
 
 ### Added

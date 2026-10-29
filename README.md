@@ -4,10 +4,9 @@ Rebase of firelzrd's BORE (Burst-Oriented Response Enhancer) scheduler patch,
 kept building against current Soplos kernel point releases when upstream
 hasn't caught up yet.
 
-> Not yet wired into **soplos-kernel-installer** — `core/downloader.py` still
-> fetches BORE from firelzrd/CachyOS upstream. This repo exists so a working
-> patch is ready the moment it's needed, not to replace the upstream source
-> by default. See "Status" below.
+> **soplos-kernel-installer** (`core/downloader.py`) tries this repo first,
+> then firelzrd and CachyOS, and keeps the first patch that applies to the
+> kernel being built. Same order as zen-soplos. See "Status" below.
 
 ---
 
@@ -33,6 +32,7 @@ patch applying against a newer kernel source tree (see below).
 |------|-----------------|------|
 | `patches/0001-bore-7.1.patch` | Linux 7.1.0 – 7.1.5 | BORE 6.6.3 |
 | `patches/0001-bore-7.2.patch` | Linux 7.2 | BORE 6.8.0-rc1 |
+| `patches/0001-bore-7.3.patch` | Linux 7.3 | BORE 6.8.0-rc1 |
 
 `soplos-kernel-installer` requests the file matching the exact `major.minor`
 kernel line — there is no generic fallback for BORE, unlike X3D/march.
@@ -76,6 +76,33 @@ against real 7.2 sources with plain line-offset only (up to 2 lines in
 
 ---
 
+## Why this rebase exists (7.3)
+
+No upstream BORE source (firelzrd stable/legacy, CachyOS) had a 7.3 patch,
+and the 7.2 patch does not apply: 9 of its 23 `kernel/sched/fair.c` hunks
+fail. Linux 7.3 reworked the fair class, so this rebase is a port, not a
+re-anchoring:
+
+- Tasks are queued on `rq->cfs`; `update_curr()` works on `cfs_rq->h_curr`
+  and is reached through `update_curr_eevdf()`. BORE's accounting hook
+  (`update_curr_bore()`) now sits after `update_deadline()` in
+  `update_curr()`, and the dequeue and yield hooks call
+  `update_curr_eevdf()` where 7.2 called `update_curr()`.
+- `dequeue_task_fair()` now goes through `__dequeue_task()`; the
+  `DEQUEUE_SLEEP` hook (`restart_burst_bore()`) sits before it.
+- `requeue_delayed_entity()` gained a `cfs_rq` argument; BORE adds `flags`
+  on top of it.
+- The EEVDF weight of a task is now `se->h_load`, set by `reweight_eevdf()`
+  from `reweight_task_fair()`; `reweight_entity()` only updates the load.
+  BORE's `reweight_task_by_prio()` therefore reweights a queued task through
+  `reweight_task_fair()` (exported under `CONFIG_SCHED_BORE`, declared in
+  `bore.h`). Calling only `reweight_entity()`, as in 7.2, would no longer
+  change how the task is scheduled.
+
+BORE's own logic (burst tracking, penalties, inheritance) is unchanged.
+
+---
+
 ## Status
 
 - **7.1.5:** verified with `patch -p1 --dry-run` (all 13 touched files
@@ -86,6 +113,9 @@ against real 7.2 sources with plain line-offset only (up to 2 lines in
   rejects), **compiled and boot-tested on real hardware**
   (`7.2.5-soplos-bore-ntsync-v3`, currently in production use); this
   validation has been ongoing across every Soplos kernel release since 7.1.
+- **7.3:** verified with `patch -p1 --dry-run` against the kernel.org `v7.3`
+  tarball (all 13 touched files clean, no offset, no fuzz, no rejects).
+  **Not yet compiled or boot-tested.**
 - Not verified against 7.1.0–7.1.4 (x3d-soplos's equivalent patch applies to
   the whole 7.1.x line with offset only; this one hasn't been checked the
   same way yet).
@@ -101,6 +131,10 @@ patch -p1 < /path/to/patches/0001-bore-7.1.patch
 # or, for 7.2:
 cd /path/to/linux-7.2
 patch -p1 < /path/to/patches/0001-bore-7.2.patch
+
+# or, for 7.3:
+cd /path/to/linux-7.3
+patch -p1 < /path/to/patches/0001-bore-7.3.patch
 ```
 
 ---
