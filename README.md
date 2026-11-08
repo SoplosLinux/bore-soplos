@@ -33,6 +33,7 @@ patch applying against a newer kernel source tree (see below).
 | `patches/0001-bore-7.1.patch` | Linux 7.1.0 – 7.1.5 | BORE 6.6.3 |
 | `patches/0001-bore-7.2.patch` | Linux 7.2 | BORE 6.8.0-rc1 |
 | `patches/0001-bore-7.3.patch` | Linux 7.3 | BORE 6.8.0-rc1 |
+| `patches/0001-bore-6.18.patch` | Linux 6.18 LTS | BORE 7.0.0 |
 
 `soplos-kernel-installer` requests the file matching the exact `major.minor`
 kernel line — there is no generic fallback for BORE, unlike X3D/march.
@@ -103,8 +104,22 @@ BORE's own logic (burst tracking, penalties, inheritance) is unchanged.
 
 ---
 
+## Why this file exists (6.18 LTS)
+
+The community asked for the Soplos kernels on the 6.18 long-term line.
+firelzrd publishes BORE for 6.18 (`patches/stable/0001-linux6.18.48-bore-7.0.0.patch`,
+BORE 7.0.0), but with a file name that includes the point release, and the
+CachyOS patch for 6.18 does not apply to the 6.18.62 sources (2 of its 24
+`kernel/sched` hunks fail). This file is firelzrd's patch for 6.18.48, copied
+as it is, without any change: it applies to 6.18.62 with line offsets only.
+
+---
+
 ## Status
 
+- **6.18 LTS:** verified with `patch -p1 --dry-run --fuzz=0` against the
+  kernel.org `v6.18.62` tarball (all 14 touched files clean, line offsets of
+  up to 11 lines, no fuzz, no rejects). **Not yet compiled or boot-tested.**
 - **7.1.5:** verified with `patch -p1 --dry-run` (all 13 touched files
   clean, no fuzz, no rejects), **compiled and boot-tested on real
   hardware** — confirmed active via runtime sysctl checks, not just

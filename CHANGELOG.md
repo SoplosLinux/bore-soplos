@@ -1,5 +1,15 @@
 # Changelog — bore-soplos
 
+## 1.3.0 — 2026-11-08
+
+### Added
+
+- `0001-bore-6.18.patch` — BORE 7.0.0 for the Linux 6.18 long-term line. It is
+  firelzrd's `0001-linux6.18.48-bore-7.0.0.patch` copied without changes. It
+  applies to 6.18.62 with `patch -p1 --fuzz=0` (14 files, line offsets only);
+  the CachyOS patch for 6.18 does not (2 of 24 hunks fail). Not yet compiled or
+  boot-tested.
+
 ## 1.2.0 — 2026-10-29
 
 ### Added
