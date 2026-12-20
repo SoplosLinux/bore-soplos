@@ -1,5 +1,11 @@
 # Changelog — bore-soplos
 
+## 1.3.1 — 2026-12-20
+
+### Fixed
+
+- `0001-bore-7.3.patch` — did not apply to Linux 7.3.10 (3 of 24 `fair.c` hunks failed): upstream renamed `requeue_delayed_entity()` to `requeue_delayed_task()` and removed its second caller in `enqueue_task_fair()`. The patch follows the new name and applies to 7.3.10 without offsets or fuzz; it no longer applies to 7.3.9 and earlier. `kernel/sched/` compiles; not boot-tested.
+
 ## 1.3.0 — 2026-11-08
 
 ### Added
