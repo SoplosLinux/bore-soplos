@@ -1,5 +1,11 @@
 # Changelog — bore-soplos
 
+## 1.4.0 — 2026-12-21
+
+### Added
+
+- `0001-bore-7.4.patch` — BORE for Linux 7.4. Made from the 7.3.10 patch: the only hunk that no longer applied was the `futex_do_wait()` one in `kernel/futex/waitwake.c`, because 7.4 tests `hrtimer_sleeper_task_get(timeout)` instead of `timeout->task`; the `futex_waiting` hook follows it. The rest applies with line offsets only, and stacks with the X3D and ISA level patches without fuzz in BORE. Applies to the kernel.org `v7.4` tarball. Not compiled or boot-tested.
+
 ## 1.3.1 — 2026-12-20
 
 ### Fixed

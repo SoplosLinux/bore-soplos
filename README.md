@@ -32,7 +32,8 @@ patch applying against a newer kernel source tree (see below).
 |------|-----------------|------|
 | `patches/0001-bore-7.1.patch` | Linux 7.1.0 – 7.1.5 | BORE 6.6.3 |
 | `patches/0001-bore-7.2.patch` | Linux 7.2 | BORE 6.8.0-rc1 |
-| `patches/0001-bore-7.3.patch` | Linux 7.3 | BORE 6.8.0-rc1 |
+| `patches/0001-bore-7.3.patch` | Linux 7.3.10 and later 7.3.x | BORE 6.8.0-rc1 |
+| `patches/0001-bore-7.4.patch` | Linux 7.4 | BORE 6.8.0-rc1 |
 | `patches/0001-bore-6.18.patch` | Linux 6.18 LTS | BORE 7.0.0 |
 
 `soplos-kernel-installer` requests the file matching the exact `major.minor`
